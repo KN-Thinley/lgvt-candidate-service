@@ -1,0 +1,55 @@
+package com.lgvt.candidate_service.rest;
+
+import com.lgvt.candidate_service.Response.CandidateRes;
+import com.lgvt.candidate_service.entity.Candidate;
+import com.lgvt.candidate_service.service.CandidateService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpStatus;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/candidates")
+public class CandidateController {
+    @Autowired
+    private CandidateService candidateService;
+
+    @PostMapping
+    public ResponseEntity<Candidate> createCandidate(@RequestPart Candidate candidate,
+            @RequestPart MultipartFile file) {
+        Candidate savedCandidate = candidateService.createCandidate(candidate, file);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedCandidate);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<CandidateRes>> getAllCandidates() {
+        return ResponseEntity.ok(candidateService.getAllCandidates());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Candidate> getCandidateById(@PathVariable Long id) {
+        return ResponseEntity.ok(candidateService.getCandidateById(id).get());
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Candidate> updateCandidate(@PathVariable Long id, @RequestPart Candidate candidate,
+            @RequestPart(required = false) MultipartFile file) {
+
+        Candidate updatedCandidate = candidateService.updateCandidate(id, candidate, file);
+        if (updatedCandidate != null) {
+            return ResponseEntity.ok(updatedCandidate);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCandidate(@PathVariable Long id) {
+        candidateService.deleteCandidate(id);
+        return ResponseEntity.noContent().build();
+    }
+}
