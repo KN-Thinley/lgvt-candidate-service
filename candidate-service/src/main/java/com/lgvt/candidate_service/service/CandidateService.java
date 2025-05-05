@@ -87,6 +87,10 @@ public class CandidateService {
         candidateDAO.deleteById(id);
     }
 
+    public List<Candidate> getCandidatesByLocation(Long electionId, String dzongkhag, String gewog) {
+        return candidateDAO.findByElectionIdAndDzongkhagAndGewog(electionId, dzongkhag, gewog);
+    }
+
     // Utility
     public ImageDocument uploadImage(final MultipartFile imageFile) {
         FileUploadUtil.assertAllowed(imageFile, FileUploadUtil.IMAGE_PATTERN);

@@ -52,4 +52,13 @@ public class CandidateController {
         candidateService.deleteCandidate(id);
         return ResponseEntity.noContent().build();
     }
+
+    // Get candidates by election ID and full location
+    @GetMapping("/election/{electionId}/location")
+    public List<Candidate> getCandidatesByLocation(
+            @PathVariable Long electionId,
+            @RequestParam String dzongkhag,
+            @RequestParam String gewog) {
+        return candidateService.getCandidatesByLocation(electionId, dzongkhag, gewog);
+    }
 }
