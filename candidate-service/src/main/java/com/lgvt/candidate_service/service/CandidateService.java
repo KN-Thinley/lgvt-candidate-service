@@ -5,6 +5,7 @@ import com.lgvt.candidate_service.dao.CandidateDAO;
 import com.lgvt.candidate_service.dao.ImageDocument;
 import com.lgvt.candidate_service.entity.Candidate;
 import com.lgvt.candidate_service.exception.ResourceNotFoundException;
+import com.lgvt.candidate_service.feign.UserFeign;
 import com.lgvt.candidate_service.utils.FileUploadUtil;
 
 import jakarta.validation.Valid;
@@ -24,6 +25,10 @@ public class CandidateService {
 
     @Autowired
     private CloudinaryService cloudinaryService;
+
+    // OpenFeign Demo
+    @Autowired
+    private UserFeign userFeign;
 
     public Candidate createCandidate(Candidate candidate, MultipartFile imageFile) {
         // Upload to Cloudinary if image is present
@@ -102,5 +107,10 @@ public class CandidateService {
     // Utility
     public void deleteImageFromCloudinary(String publicId) {
         cloudinaryService.deleteFile(publicId);
+    }
+
+    // OpenFeign demo
+    public String hello() {
+        return userFeign.hello();
     }
 }
