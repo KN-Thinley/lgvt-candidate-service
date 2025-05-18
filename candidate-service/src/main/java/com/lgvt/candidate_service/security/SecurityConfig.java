@@ -10,22 +10,23 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-    @Autowired
-    private JwtFilter jwtAuthenticationFilter;
+        @Autowired
+        private JwtFilter jwtAuthenticationFilter;
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
-        httpSecurity.csrf(csrf -> csrf.disable());
-        httpSecurity.authorizeHttpRequests(requests -> requests
+        @Bean
+        public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
+                httpSecurity.csrf(csrf -> csrf.disable());
+                httpSecurity.authorizeHttpRequests(requests -> requests
                 .requestMatchers(
-                        "/api/candidates/**",
-                        "/api/candidates",
-                        "/api/candidates/{id}",
-                        "/api/candidates/election/{electionId}/location")
+                "/api/candidates/**",
+                "/api/candidates/election/{electionId}",
+                "/api/candidates/{id}",
+                "/api/candidates/election/{electionId}/location")
                 .hasAuthority("ADMIN")
                 .anyRequest().authenticated());
-        httpSecurity.addFilterBefore(jwtAuthenticationFilter,
+                httpSecurity.addFilterBefore(jwtAuthenticationFilter,
                 org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class);
-        return httpSecurity.build();
-    }
+                // httpSecurity.authorizeHttpRequests(requests -> requests.anyRequest().permitAll());
+                return httpSecurity.build();
+        }
 }

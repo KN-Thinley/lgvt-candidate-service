@@ -18,16 +18,16 @@ public class CandidateController {
     @Autowired
     private CandidateService candidateService;
 
-    @PostMapping
-    public ResponseEntity<Candidate> createCandidate(@RequestPart Candidate candidate,
+    @PostMapping("/election/{electionId}")
+    public ResponseEntity<Candidate> createCandidate(@PathVariable Long electionId, @RequestPart Candidate candidate,
             @RequestPart MultipartFile file) {
-        Candidate savedCandidate = candidateService.createCandidate(candidate, file);
+        Candidate savedCandidate = candidateService.createCandidate(candidate, file,electionId);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedCandidate);
     }
 
-    @GetMapping
-    public ResponseEntity<List<CandidateRes>> getAllCandidates() {
-        return ResponseEntity.ok(candidateService.getAllCandidates());
+    @GetMapping("/election/{electionId}")
+    public ResponseEntity<List<CandidateRes>> getAllCandidates(@PathVariable Long electionId) {
+        return ResponseEntity.ok(candidateService.getAllCandidates(electionId));
     }
 
     @GetMapping("/{id}")
