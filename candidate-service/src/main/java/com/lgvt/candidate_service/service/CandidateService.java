@@ -11,6 +11,7 @@ import com.lgvt.candidate_service.utils.FileUploadUtil;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,7 +31,23 @@ public class CandidateService {
     @Autowired
     private UserFeign userFeign;
 
-    public Candidate createCandidate(Candidate candidate, MultipartFile imageFile) {
+    public Candidate createCandidate(Candidate candidate, MultipartFile imageFile, long electionId) {
+        // // Check if createdBy (userId) is present
+        if (candidate.getCreatedBy() == null) {
+            throw new IllegalArgumentException("createdBy (userId) is required");
+        }
+
+        // Use OpenFeign to check if the user exists
+        ResponseEntity<Boolean> userExistsResponse = userFeign.checkIfUserExists(candidate.getCreatedBy().intValue());
+        if (!Boolean.TRUE.equals(userExistsResponse.getBody())) {
+            throw new IllegalArgumentException("User with id " + candidate.getCreatedBy() + " does not exist");
+        }
+
+        // Set electionId from argument if needed
+        candidate.setElectionId(Long.valueOf(electionId));
+
+        // Use OpenFeign to check if the election exists***
+
         // Upload to Cloudinary if image is present
         if (imageFile != null && !imageFile.isEmpty()) {
             ImageDocument imageDocument = uploadImage(imageFile);
@@ -44,13 +61,17 @@ public class CandidateService {
         return candidateDAO.save(candidate);
     }
 
-    public List<CandidateRes> getAllCandidates() {
-        return candidateDAO.findAll().stream().map(candidate -> new CandidateRes(
-                candidate.getCandidateId(),
-                candidate.getProfileImageUrl() != null ? candidate.getProfileImageUrl().getImageCloudinaryUrl() : null,
-                candidate.getName(),
-                candidate.getPosition(),
-                candidate.getDzongkhag() + " - " + candidate.getGewog())).toList();
+    public List<CandidateRes> getAllCandidates(Long electionId) {
+        return candidateDAO.findAll().stream()
+                .filter(candidate -> candidate.getElectionId() != null && candidate.getElectionId().equals(electionId))
+                .map(candidate -> new CandidateRes(
+                        candidate.getCandidateId(),
+                        candidate.getProfileImageUrl() != null ? candidate.getProfileImageUrl().getImageCloudinaryUrl()
+                                : null,
+                        candidate.getName(),
+                        candidate.getPosition(),
+                        candidate.getDzongkhag() + " - " + candidate.getGewog()))
+                .toList();
     }
 
     public Optional<Candidate> getCandidateById(Long id) {
