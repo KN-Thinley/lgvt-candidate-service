@@ -61,4 +61,10 @@ public class CandidateController {
             @RequestParam String gewog) {
         return candidateService.getCandidatesByLocation(electionId, dzongkhag, gewog);
     }
+
+    @GetMapping("/exists/{id}")
+    public ResponseEntity<Boolean> candidateExists(@PathVariable Long id){
+        boolean exists = candidateService.checkCandidateExists(id);
+        return ResponseEntity.ok(exists);
+    }
 }
