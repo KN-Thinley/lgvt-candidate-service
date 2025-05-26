@@ -21,7 +21,7 @@ public class CandidateController {
     @PostMapping("/election/{electionId}")
     public ResponseEntity<Candidate> createCandidate(@PathVariable Long electionId, @RequestPart Candidate candidate,
             @RequestPart MultipartFile file) {
-        Candidate savedCandidate = candidateService.createCandidate(candidate, file,electionId);
+        Candidate savedCandidate = candidateService.createCandidate(candidate, file, electionId);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedCandidate);
     }
 
@@ -63,7 +63,7 @@ public class CandidateController {
     }
 
     @GetMapping("/exists/{id}")
-    public ResponseEntity<Boolean> candidateExists(@PathVariable Long id){
+    public ResponseEntity<Boolean> candidateExists(@PathVariable Long id) {
         boolean exists = candidateService.checkCandidateExists(id);
         return ResponseEntity.ok(exists);
     }
