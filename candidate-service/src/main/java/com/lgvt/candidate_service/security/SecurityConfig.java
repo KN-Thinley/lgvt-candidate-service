@@ -23,6 +23,7 @@ public class SecurityConfig {
                 "/api/candidates/{id}",
                 "/api/candidates/election/{electionId}/location")
                 .hasAuthority("ADMIN")
+                .requestMatchers("/api/candidates/exists/{id}").permitAll()
                 .anyRequest().authenticated());
                 httpSecurity.addFilterBefore(jwtAuthenticationFilter,
                 org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class);

@@ -134,4 +134,8 @@ public class CandidateService {
     public String hello() {
         return userFeign.hello();
     }
+
+    public boolean checkCandidateExists(Long id ){ 
+        return candidateDAO.existsById(id);
+    }
 }
