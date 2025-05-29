@@ -34,3 +34,13 @@ jobs:
         run: |
           cd candidate-service
           mvn com.github.ferstl:depgraph-maven-plugin:4.0.1:graph
+
+      - name: Build and Push Docker Image
+        uses: mr-smithers-excellent/docker-build-push@v6
+        with:
+          image: auecool/auecool
+          registry: docker.io
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+          dockerfile: candidate-service/Dockerfile
+          context: candidate-service
