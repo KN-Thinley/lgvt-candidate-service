@@ -43,4 +43,4 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
           dockerfile: candidate-service/Dockerfile
-          context: candidate-service
+          directory: candidate-service 
