@@ -6,10 +6,10 @@ EXPOSE 8081
 
 # Copy the built JAR file into the container
 # This line assumes the JAR is in ./target/ relative to the Dockerfile
-COPY target/candidate-service-0.0.1-SNAPSHOT.jar /usr/app/app.jar
+COPY /app/target/candidate-service-0.0.1-SNAPSHOT.jar app.jar
 
 # Set the working directory inside the container
-WORKDIR /usr/app
+WORKDIR /app
 
 # Run the application
 ENTRYPOINT ["java", "-jar", "app.jar"]
