@@ -1,3 +1,4 @@
+# It Worked
 # Multi-stage build
 # Stage 1: Build the application
 # Use official lightweight JDK 21 base image
