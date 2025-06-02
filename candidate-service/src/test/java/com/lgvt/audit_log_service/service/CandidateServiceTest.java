@@ -36,7 +36,7 @@ public class CandidateServiceTest {
     void createCandidateShouldAddCandidateSuccessfully() {
         // Data Prep
         Candidate candidate = new Candidate();
-        // candidate.setCreatedBy(1L);
+        candidate.setCreatedBy(1L);
 
         // Mocking
         Mockito.when(candidateDAO.save(candidate)).thenReturn(candidate);
