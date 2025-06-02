@@ -3,14 +3,17 @@ package com.lgvt.candidate_service.service;
 import com.lgvt.candidate_service.Response.CandidateRes;
 import com.lgvt.candidate_service.dao.CandidateDAO;
 import com.lgvt.candidate_service.dao.ImageDocument;
+import com.lgvt.candidate_service.dto.AuditDto;
 import com.lgvt.candidate_service.entity.Candidate;
 import com.lgvt.candidate_service.exception.ResourceNotFoundException;
+import com.lgvt.candidate_service.feign.AuditFeign;
 import com.lgvt.candidate_service.feign.UserFeign;
 import com.lgvt.candidate_service.utils.FileUploadUtil;
 
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,6 +34,9 @@ public class CandidateService {
     @Autowired
     private UserFeign userFeign;
 
+    @Autowired
+    private AuditFeign auditFeign;
+
     public Candidate createCandidate(Candidate candidate, MultipartFile imageFile, long electionId) {
         // // Check if createdBy (userId) is present
         if (candidate.getCreatedBy() == null) {
@@ -40,7 +46,8 @@ public class CandidateService {
         // Use OpenFeign to check if the user exists
         ResponseEntity<Boolean> userExistsResponse = userFeign.checkIfUserExists(candidate.getCreatedBy().intValue());
         if (!Boolean.TRUE.equals(userExistsResponse.getBody())) {
-            throw new IllegalArgumentException("User with id " + candidate.getCreatedBy() + " does not exist");
+            throw new IllegalArgumentException("User with id " + candidate.getCreatedBy()
+                    + " does not exist");
         }
 
         // Set electionId from argument if needed
@@ -56,6 +63,15 @@ public class CandidateService {
 
         // Set creation timestamp
         candidate.setCreatedAt(LocalDateTime.now());
+
+        // Add audit log
+        AuditDto audit = new AuditDto(
+                candidate.getName(), // Replace with actual email if available
+                "CANDIDATE_CREATE",
+                "Candidate created successfully.",
+                null,
+                "SUCCESS");
+        auditFeign.createAudit(audit);
 
         // Save to DB
         return candidateDAO.save(candidate);
@@ -103,6 +119,15 @@ public class CandidateService {
             candidate.setProfileImageUrl(imageDocument);
         }
 
+        // Add audit log
+        AuditDto audit = new AuditDto(
+                candidate.getName(), // Replace with actual email if available
+                "CANDIDATE_UPDATE",
+                "Candidate updated successfully.",
+                null,
+                "SUCCESS");
+        auditFeign.createAudit(audit);
+
         return candidateDAO.save(candidate);
     }
 
@@ -111,6 +136,15 @@ public class CandidateService {
             throw new ResourceNotFoundException("Candidate with ID " + id + " not found.");
         }
         candidateDAO.deleteById(id);
+
+        // Add audit log
+        AuditDto audit = new AuditDto(
+                String.valueOf(id), // Replace with actual email if available
+                "CANDIDATE_DELETE",
+                "Candidate deleted successfully.",
+                null,
+                "SUCCESS");
+        auditFeign.createAudit(audit);
     }
 
     public List<Candidate> getCandidatesByLocation(Long electionId, String dzongkhag, String gewog) {
@@ -135,7 +169,7 @@ public class CandidateService {
         return userFeign.hello();
     }
 
-    public boolean checkCandidateExists(Long id ){ 
+    public boolean checkCandidateExists(Long id) {
         return candidateDAO.existsById(id);
     }
 }
