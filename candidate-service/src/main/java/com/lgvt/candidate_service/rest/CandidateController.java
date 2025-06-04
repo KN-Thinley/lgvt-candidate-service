@@ -2,12 +2,15 @@ package com.lgvt.candidate_service.rest;
 
 import com.lgvt.candidate_service.Response.CandidateRes;
 import com.lgvt.candidate_service.entity.Candidate;
+import com.lgvt.candidate_service.entity.CandidateType;
+import com.lgvt.candidate_service.entity.LocationType;
 import com.lgvt.candidate_service.service.CandidateService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,9 +21,34 @@ public class CandidateController {
     @Autowired
     private CandidateService candidateService;
 
-    @PostMapping("/election/{electionId}")
-    public ResponseEntity<Candidate> createCandidate(@PathVariable Long electionId, @RequestPart Candidate candidate,
+    @PostMapping("/v1/election/{electionId}")
+    public ResponseEntity<Candidate> createCandidateV2(@PathVariable Long electionId, @RequestPart Candidate candidate,
             @RequestPart MultipartFile file) {
+        Candidate savedCandidate = candidateService.createCandidate(candidate, file, electionId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedCandidate);
+    }
+
+    @PostMapping(value = "/election/{electionId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Candidate> createCandidate(
+            @PathVariable Long electionId,
+            @RequestParam("name") String name,
+            @RequestParam("dzongkhag") String dzongkhag,
+            @RequestParam("gewog") String gewog,
+            @RequestParam("createdBy") Long createdBy,
+            @RequestParam("position") CandidateType position,
+            @RequestParam("location") LocationType location,
+            @RequestPart("file") MultipartFile file) {
+        Candidate candidate = new Candidate();
+        candidate.setName(name);
+        candidate.setElectionId(electionId);
+        candidate.setDzongkhag(dzongkhag);
+        candidate.setGewog(gewog);
+        candidate.setCreatedBy(createdBy);
+        candidate.setPosition(position);
+        candidate.setLocation(location);
+
+        // `createdAt` will be set automatically using default value in the entity
+
         Candidate savedCandidate = candidateService.createCandidate(candidate, file, electionId);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedCandidate);
     }
