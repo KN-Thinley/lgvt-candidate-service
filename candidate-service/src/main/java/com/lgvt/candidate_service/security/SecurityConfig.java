@@ -26,8 +26,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/candidates/exists/{id}").permitAll()
                 .anyRequest().authenticated());
                 httpSecurity.addFilterBefore(jwtAuthenticationFilter,
-                org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class);
-                // httpSecurity.authorizeHttpRequests(requests -> requests.anyRequest().permitAll());
+                                org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class);
+                // httpSecurity.authorizeHttpRequests(requests ->
+                // requests.anyRequest().permitAll());
                 return httpSecurity.build();
         }
 }
