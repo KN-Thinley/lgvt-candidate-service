@@ -17,14 +17,14 @@ public class SecurityConfig {
         public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
                 httpSecurity.csrf(csrf -> csrf.disable());
                 httpSecurity.authorizeHttpRequests(requests -> requests
-                .requestMatchers(
-                "/api/candidates/**",
-                "/api/candidates/election/{electionId}",
-                "/api/candidates/{id}",
-                "/api/candidates/election/{electionId}/location")
-                .hasAuthority("ADMIN")
-                .requestMatchers("/api/candidates/exists/{id}").permitAll()
-                .anyRequest().authenticated());
+                                .requestMatchers(
+                                                "/api/candidates/election/{electionId}",
+                                                "/api/candidates/{id}")
+                                .hasAuthority("ADMIN")
+                                .requestMatchers("/api/candidates/election/{electionId}/location")
+                                .permitAll()
+                                .requestMatchers("/api/candidates/exists/{id}").permitAll()
+                                .anyRequest().authenticated());
                 httpSecurity.addFilterBefore(jwtAuthenticationFilter,
                                 org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class);
                 // httpSecurity.authorizeHttpRequests(requests ->

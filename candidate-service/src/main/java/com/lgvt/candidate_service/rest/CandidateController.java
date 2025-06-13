@@ -75,9 +75,9 @@ public class CandidateController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCandidate(@PathVariable Long id) {
+    public ResponseEntity<String> deleteCandidate(@PathVariable Long id) {
         candidateService.deleteCandidate(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok("Candidate deleted successfully");
     }
 
     // Get candidates by election ID and full location
